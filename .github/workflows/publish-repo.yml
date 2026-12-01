@@ -1,14 +1,15 @@
 name: Publish repository
 
 # Builds the signed apt repository from the debs of finished "Build packages" runs and publishes it
-# on GitHub Pages (https://codirex.github.io/asm-packages/). Every publish replaces the whole site,
-# so give the run of every architecture the repository should offer. The private key is the secret
-# APT_GPG_PRIVATE_KEY; it never leaves this job.
+# on GitHub Pages (https://codirex.github.io/asm-packages/). Every publish replaces the whole site.
+# The packages that the site offers now are kept (keep_existing), so only the runs of the packages
+# that are new or changed have to be given; the artifacts of old runs may have expired. The private
+# key is the secret APT_GPG_PRIVATE_KEY; it never leaves this job.
 on:
   workflow_dispatch:
     inputs:
       run_aarch64:
-        description: Build packages run id(s) for aarch64, comma separated, for example the bootstrap run and the extras run (empty to leave it out)
+        description: Build packages run id(s) for aarch64, comma separated (empty to leave it out)
         default: ""
       run_arm:
         description: Build packages run id for arm
@@ -19,6 +20,10 @@ on:
       run_i686:
         description: Build packages run id for i686
         default: ""
+      keep_existing:
+        description: Keep the packages that the site offers now (a package with the same file name is replaced by the new one)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -50,6 +55,7 @@ jobs:
           RUN_ARM: ${{ inputs.run_arm }}
           RUN_X86_64: ${{ inputs.run_x86_64 }}
           RUN_I686: ${{ inputs.run_i686 }}
+          KEEP_EXISTING: ${{ inputs.keep_existing }}
         run: |
           mkdir -p site/pool/main
           archs=""
@@ -69,6 +75,23 @@ jobs:
             [ -e "$f" ] || continue
             mv "$f" "${f%%_*}_${f#*:}"
           done
+          # What the site offers now stays, unless a new file has the same name.
+          if [ "$KEEP_EXISTING" = true ]; then
+            base="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+            for arch in $archs; do
+              if curl -fsSL "$base/dists/stable/main/binary-$arch/Packages" -o "old-$arch.Packages"; then
+                grep '^Filename: ' "old-$arch.Packages" | cut -d' ' -f2 | while read -r f; do
+                  name="${f##*/}"
+                  if [ ! -e "site/pool/main/$name" ]; then
+                    curl -fsSL "$base/$f" -o "site/pool/main/$name"
+                    echo "kept $name"
+                  fi
+                done
+              else
+                echo "nothing published yet for $arch"
+              fi
+            done
+          fi
           echo "ARCHS=${archs# }" >> "$GITHUB_ENV"
           ls site/pool/main | wc -l
 
