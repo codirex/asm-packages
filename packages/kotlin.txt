@@ -1,0 +1,7 @@
+# The Kotlin language server of the IDE. Build it with "Build packages" (list: packages/kotlin.txt)
+# and give that run id to "Publish repository" next to the other runs of the same architecture.
+# Names are package FOLDERS of termux-packages.
+#
+# kotlin-ls is the release zip of fwcd/kotlin-language-server (jars only, nothing is compiled); it
+# depends on openjdk-17, which extras.txt builds.
+kotlin-ls

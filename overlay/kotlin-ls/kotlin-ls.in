@@ -1,0 +1,20 @@
+#!@TERMUX_PREFIX@/bin/sh
+# Starts the Kotlin language server (fwcd) on standard input and output (LSP).
+# Usage: kotlin-ls
+#   KLS_JAVA_HOME  the JDK to use (default: the JDK 17 of the userland)
+#   KLS_XMX        the heap limit (default: 1024m)
+PREFIX='@TERMUX_PREFIX@'
+JAVA_HOME="${KLS_JAVA_HOME:-$PREFIX/lib/jvm/java-17-openjdk}"
+
+if [ ! -x "$JAVA_HOME/bin/java" ]; then
+	echo "kotlin-ls: $JAVA_HOME/bin/java not found; install it with: pkg install openjdk-17" >&2
+	exit 1
+fi
+if [ ! -x "$PREFIX/opt/kotlin-ls/bin/kotlin-language-server" ]; then
+	echo "kotlin-ls: the server files are missing under $PREFIX/opt/kotlin-ls" >&2
+	exit 1
+fi
+
+export JAVA_HOME
+export KOTLIN_LANGUAGE_SERVER_OPTS="-Xms64m -Xmx${KLS_XMX:-1024m} ${KOTLIN_LANGUAGE_SERVER_OPTS:-}"
+exec "$PREFIX/opt/kotlin-ls/bin/kotlin-language-server" "$@"
