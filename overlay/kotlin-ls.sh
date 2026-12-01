@@ -14,6 +14,6 @@ if [ -e "$DEST" ]; then
 fi
 
 mkdir -p "$DEST"
-cp "$HERE/kotlin-ls/build.sh" "$HERE/kotlin-ls/kotlin-ls.in" "$DEST/"
+cp "$HERE/kotlin-ls/build.sh" "$HERE/kotlin-ls/kotlin-ls.in" "$HERE/kotlin-ls/kls-classpath.in" "$DEST/"
 bash -n "$DEST/build.sh" || { echo "error: kotlin-ls build script does not parse" >&2; exit 1; }
 echo "kotlin-ls: package added"

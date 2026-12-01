@@ -1,0 +1,9 @@
+#!@TERMUX_PREFIX@/bin/sh
+# The Kotlin language server runs this in the root of the workspace and reads the class path from its
+# output (colon separated). It is the jars that the Gradle sync of the IDE wrote to the .classpath
+# files of the modules (android.jar and the libraries), so no Gradle runs inside the server.
+find . -maxdepth 4 -name .classpath -not -path '*/build/*' 2>/dev/null |
+	while read -r file; do
+		sed -n 's/.*<classpathentry[^>]*kind="lib"[^>]*path="\([^"]*\)".*/\1/p' "$file"
+	done | sort -u | tr '\n' ':' | sed 's/:$//'
+echo

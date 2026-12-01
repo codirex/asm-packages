@@ -31,4 +31,6 @@ termux_step_make_install() {
 	mkdir -p "$TERMUX_PREFIX/bin"
 	sed -e "s|@TERMUX_PREFIX@|$TERMUX_PREFIX|g" "$TERMUX_PKG_BUILDER_DIR/kotlin-ls.in" > "$TERMUX_PREFIX/bin/kotlin-ls"
 	chmod 700 "$TERMUX_PREFIX/bin/kotlin-ls"
+	sed -e "s|@TERMUX_PREFIX@|$TERMUX_PREFIX|g" "$TERMUX_PKG_BUILDER_DIR/kls-classpath.in" > "$TERMUX_PREFIX/bin/kls-classpath"
+	chmod 700 "$TERMUX_PREFIX/bin/kls-classpath"
 }
