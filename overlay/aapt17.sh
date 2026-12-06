@@ -47,6 +47,29 @@ termux_step_patch_package() {
 	done
 	echo "aapt patches applied:$applied"
 	echo "aapt patches skipped:$failed"
+
+	# fdsan (file descriptor ownership tags) exists from API 29; the build targets API 24, where
+	# the header declares the type but not the functions. Without fdsan there is nothing to tag,
+	# so the fallbacks do what the plain calls would do.
+	local handle=vendor/core/libcutils/native_handle.cpp
+	if [ -f "$handle" ] && grep -q android_fdsan_create_owner_tag "$handle"; then
+		{
+			cat <<'SHIM'
+#include <stdint.h>
+#include <unistd.h>
+#include <android/fdsan.h>
+#if __ANDROID_API__ < 29
+static inline uint64_t android_fdsan_create_owner_tag(enum android_fdsan_owner_type, uint64_t) { return 0; }
+static inline uint64_t android_fdsan_get_owner_tag(int) { return 0; }
+static inline int android_fdsan_close_with_tag(int fd, uint64_t) { return close(fd); }
+static inline void android_fdsan_exchange_owner_tag(int, uint64_t, uint64_t) {}
+#endif
+SHIM
+			cat "$handle"
+		} > "$handle.new"
+		mv "$handle.new" "$handle"
+		echo "aapt: added the fdsan fallbacks to $handle"
+	fi
 }
 EOF
 
