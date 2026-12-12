@@ -1,0 +1,9 @@
+# Build tools for C and C++ projects (the NDK's own cmake and ninja are x86_64 programs and do not run
+# on a phone). Build them with "Build packages" (list: packages/native.txt) in a run of their own and
+# give that run id to "Publish repository" next to the other runs of the same architecture. Names are
+# package FOLDERS of termux-packages; dependencies are built automatically.
+#
+# The app's setup step runs `pkg install -y clang cmake ninja make`; clang comes from packages/llvm.txt.
+cmake
+ninja
+make

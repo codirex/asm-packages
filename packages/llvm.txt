@@ -1,0 +1,6 @@
+# The LLVM toolchain: libllvm is one folder of termux-packages that builds the packages clang (with
+# clangd, clang-tidy and clang-format), lld, llvm, llvm-tools, libcompiler-rt and more. It takes a few
+# hours, so it has a list and a run of its own (Build packages, list: packages/llvm.txt). Its dependency
+# ndk-sysroot is built automatically. Give the run id to "Publish repository" next to the other runs
+# of the same architecture.
+libllvm
